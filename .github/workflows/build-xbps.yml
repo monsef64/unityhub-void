@@ -1,0 +1,35 @@
+name: Build XBPS package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Unity Hub version to assign to the XBPS package (for example 3.12.1)
+        required: true
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: voidlinux/voidlinux-x86_64:latest
+    steps:
+      - name: Install build tools
+        run: xbps-install -Syu xbps && xbps-install -y bash curl file
+      - uses: actions/checkout@v4
+      - name: Build package
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          VERSION="${VERSION#v}" bash ./build-xbps.sh
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: unityhub-xbps
+          path: dist/*.xbps
+          if-no-files-found: error
