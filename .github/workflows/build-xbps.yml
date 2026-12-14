@@ -20,7 +20,7 @@ jobs:
     container: ghcr.io/void-linux/void-glibc:latest
     steps:
       - name: Install build tools
-        run: xbps-install -Syu xbps && xbps-install -y bash curl file git nodejs tar
+        run: xbps-install -Syu xbps && xbps-install -y bash curl file git python3 tar
       - uses: actions/checkout@v4
       - name: Detect Unity Hub version
         id: version
@@ -42,12 +42,34 @@ jobs:
             (cd /tmp/unityhub-version && ./UnityHub.AppImage --appimage-extract >/dev/null)
             ASAR=$(find /tmp/unityhub-version/squashfs-root -type f -name app.asar -print -quit)
             if [[ -n "$ASAR" ]]; then
-              npx --yes @electron/asar extract "$ASAR" /tmp/unityhub-version/unpacked
-              VERSION=$(node -p "require('/tmp/unityhub-version/unpacked/package.json').version")
+              VERSION=$(python3 - "$ASAR" <<'PY'
+import json, struct, sys
+path = sys.argv[1]
+with open(path, 'rb') as archive:
+    first = archive.read(8)
+    if len(first) != 8:
+        raise SystemExit('Invalid ASAR header')
+    header_size = struct.unpack('<I', first[4:])[0]
+    tree = json.loads(archive.read(header_size))
+    base = 8 + header_size
+    def walk(files, prefix=''):
+        for name, entry in files.items():
+            rel = f'{prefix}/{name}' if prefix else name
+            if entry.get('files'):
+                yield from walk(entry['files'], rel)
+            elif rel == 'package.json' and 'offset' in entry:
+                archive.seek(base + int(entry['offset']))
+                yield json.loads(archive.read(int(entry['size'])))
+    package = next(walk(tree.get('files', {})), None)
+    if not package or not package.get('version'):
+        raise SystemExit('No package version found in ASAR')
+    print(package['version'])
+PY
+              )
             else
               PKG=$(find /tmp/unityhub-version/squashfs-root -type f -name package.json -print -quit)
               [[ -n "$PKG" ]] || { echo 'Could not find application package metadata in AppImage' >&2; exit 1; }
-              VERSION=$(node -p "require('$PKG').version")
+              VERSION=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PKG")
             fi
           fi
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "Invalid XBPS version: $VERSION" >&2; exit 1; }
