@@ -86,9 +86,9 @@ done
 mkdir -p "$OUTDIR"
 xbps-create -A "$ARCH" \
   -n "$PKGNAME-${VERSION}_${REVISION}" -s "Unity Hub application manager" \
-  -D "$DEPS" -L "Unity proprietary" \
+  -D "$DEPS" -l "proprietary" \
   -H "https://unity.com/unity-hub" \
-  -M "Unity Hub AppImage packaging project" \
+  -m "Unity Hub AppImage packaging project" \
   "$PKG"
 # xbps-create writes the package in the current directory.
 PACKAGE=$(find . -maxdepth 1 -type f -name "${PKGNAME}-${VERSION}*_*.xbps" -print -quit)
