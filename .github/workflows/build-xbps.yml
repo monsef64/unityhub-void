@@ -20,7 +20,7 @@ jobs:
     container: ghcr.io/void-linux/void-glibc:latest
     steps:
       - name: Install build tools
-        run: xbps-install -Syu xbps && xbps-install -y bash curl file nodejs
+        run: xbps-install -Syu xbps && xbps-install -y bash curl file git nodejs tar
       - uses: actions/checkout@v4
       - name: Detect Unity Hub version
         id: version
