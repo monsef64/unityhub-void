@@ -45,7 +45,7 @@ install -d "$PKG/opt/unityhub" "$PKG/usr/bin" "$PKG/usr/share/applications" "$PK
 cp -a "$ROOT"/. "$PKG/opt/unityhub/"
 cat > "$PKG/usr/bin/unityhub" <<'LAUNCHER'
 #!/bin/sh
-exec env GDK_BACKEND=x11 /opt/unityhub/AppRun -gtk-version=3 "$@"
+exec env GDK_BACKEND=x11 /opt/unityhub/AppRun "$@"
 LAUNCHER
 chmod 755 "$PKG/usr/bin/unityhub"
 
@@ -58,7 +58,7 @@ else
 [Desktop Entry]
 Name=Unity Hub
 Comment=Manage Unity installations and projects
-Exec=env GDK_BACKEND=x11 unityhub -gtk-version=3 %U
+Exec=env GDK_BACKEND=x11 unityhub %U
 TryExec=unityhub
 Icon=unityhub
 Terminal=false
