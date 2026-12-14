@@ -7,7 +7,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -28,3 +28,15 @@ jobs:
           name: unityhub-xbps-latest
           path: dist/*.xbps
           if-no-files-found: error
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Unity Hub XBPS latest
+          body: |
+            Rolling package build from Unity's current official x86_64 AppImage.
+
+            Install on Void Linux with `sudo xbps-install --repository=<local-repo> unityhub-latest`.
+          files: dist/*.xbps
+          make_latest: true
+          overwrite_files: true
