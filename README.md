@@ -4,32 +4,33 @@ Build a native **XBPS package** for Unity Hub from Unity's current x86_64 AppIma
 
 > Unity Hub is proprietary software. This repository only packages the official Unity-distributed AppImage; it does not redistribute Unity Hub itself.
 
-## Build locally
+## Install on Void Linux
 
-On x86_64 Void Linux, install the packaging tools and run:
+Download [`unityhub-latest-1.0.0_1.x86_64.xbps`](https://github.com/monsef64/unityhub-void/releases/download/v1.0.0/unityhub-latest-1.0.0_1.x86_64.xbps) from the latest release. On x86_64 Void Linux, create a local XBPS repository index and install the package:
 
 ```sh
-sudo xbps-install -S curl file
-# xbps-create is provided by xbps
+mkdir -p "$HOME/unityhub-repo"
+cd "$HOME/unityhub-repo"
+curl -fLO https://github.com/monsef64/unityhub-void/releases/download/v1.0.0/unityhub-latest-1.0.0_1.x86_64.xbps
+xbps-rindex --force --add "$PWD/unityhub-latest-1.0.0_1.x86_64.xbps"
+sudo xbps-install --repository="$PWD" unityhub-latest
+```
+
+To refresh a previous local installation, download the newest release package into the same repository, run `xbps-rindex --force --add "$PWD/unityhub-latest-1.0.0_1.x86_64.xbps"` again, then install/update with the command above. Unity Hub is proprietary software; this package only repackages Unity's official AppImage.
+
+## Build locally
+
+On x86_64 Void Linux, install `curl`, `file`, and `xbps`, then set `VERSION` to the Unity Hub version represented by the AppImage:
+
+```sh
 VERSION=3.12.1 ./build-xbps.sh
 ```
 
-Set `VERSION` to the Unity Hub version represented by the downloaded AppImage. The build intentionally requires this value rather than guessing from unstable AppImage internals. Optional settings:
-
-- `REVISION` — XBPS package revision (default: `1`)
-- `ARCH` — XBPS architecture (default: current machine; only x86_64 is supported)
-- `APPIMAGE_URL` — source AppImage URL (defaults to Unity's production URL)
-- `OUTDIR` — output directory (default: `./dist`)
-
-The resulting package is written to `dist/unityhub-VERSION_REVISION.x86_64.xbps`. GitHub Actions packages Unity's current production AppImage as `unityhub-latest` (XBPS package version `1.0.0`, artifact file `unityhub-latest-1.0.0_1.x86_64.xbps`). Install it with:
-
-```sh
-sudo xbps-install --repository=./dist unityhub-latest
-```
+Optional settings: `REVISION` (default `1`), `ARCH` (default current architecture; only x86_64 is supported), `APPIMAGE_URL` (defaults to Unity's production URL), and `OUTDIR` (default `./dist`). The package is written to `dist/unityhub-VERSION_REVISION.x86_64.xbps`.
 
 ## GitHub Actions
 
-Run **Actions → Build XBPS package → Run workflow** and provide the Unity Hub version. The workflow also builds when a `v*` tag is pushed, using the tag as the package version. The generated `.xbps` is published as the `unityhub-xbps` workflow artifact.
+The workflow builds Unity's current production AppImage on pushes to `main`, tags, or manual dispatch. It publishes the `.xbps` package as a workflow artifact and updates the `v1.0.0` GitHub release asset for the rolling `unityhub-latest` package.
 
 ## Notes
 
