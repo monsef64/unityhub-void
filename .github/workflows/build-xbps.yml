@@ -2,11 +2,6 @@ name: Build XBPS package
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: Optional version override (otherwise read from the AppImage)
-        required: false
-        type: string
   push:
     branches: [main]
     tags: ['v*']
@@ -22,44 +17,13 @@ jobs:
       - name: Install build tools
         run: xbps-install -Syu xbps && xbps-install -y bash coreutils curl file findutils git grep python3 sed tar
       - uses: actions/checkout@v4
-      - name: Detect Unity Hub version
-        id: version
+      - name: Build latest package
         env:
-          VERSION_OVERRIDE: ${{ inputs.version }}
-          REF_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          if [[ -n "${VERSION_OVERRIDE:-}" ]]; then
-            VERSION="$VERSION_OVERRIDE"
-          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            VERSION="${REF_NAME#v}"
-          else
-            mkdir -p /tmp/unityhub-version
-            curl --fail --location --retry 3 \
-              --output /tmp/unityhub-version/UnityHub.AppImage \
-              https://public-cdn.cloud.unity3d.com/hub/prod/UnityHub-x86_64.AppImage
-            chmod +x /tmp/unityhub-version/UnityHub.AppImage
-            (cd /tmp/unityhub-version && ./UnityHub.AppImage --appimage-extract >/dev/null)
-            ASAR=$(find /tmp/unityhub-version/squashfs-root -type f -name app.asar -print -quit)
-            if [[ -n "$ASAR" ]]; then
-              VERSION=$(python3 ./scripts/appimage-version.py "$ASAR")
-            else
-              PKG=$(find /tmp/unityhub-version/squashfs-root -type f -name package.json -print -quit)
-              [[ -n "$PKG" ]] || { echo 'Could not find application package metadata in AppImage' >&2; exit 1; }
-              VERSION=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PKG")
-            fi
-          fi
-          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "Invalid XBPS version: $VERSION" >&2; exit 1; }
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Building Unity Hub $VERSION"
-        shell: bash
-      - name: Build package
-        env:
-          VERSION: ${{ steps.version.outputs.value }}
+          VERSION: latest
         run: bash ./build-xbps.sh
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: unityhub-xbps
+          name: unityhub-xbps-latest
           path: dist/*.xbps
           if-no-files-found: error

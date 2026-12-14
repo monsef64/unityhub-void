@@ -35,7 +35,7 @@ ROOT="$WORKDIR/squashfs-root"
 if [[ -z "$VERSION" ]]; then
   VERSION=$(find "$ROOT" -maxdepth 3 -type f \( -name 'app-update.yml' -o -name 'package.json' \) -print -quit | xargs -r grep -hE '"version"[[:space:]]*:' 2>/dev/null | head -n1 | sed -E 's/.*"version"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')
 fi
-if [[ -z "$VERSION" || "$VERSION" == *[!0-9.]* ]]; then
+if [[ -z "$VERSION" || ( "$VERSION" != latest && "$VERSION" == *[!0-9.]* ) ]]; then
   echo "Could not determine a valid version from the AppImage. Set VERSION explicitly (for example VERSION=3.12.1)." >&2
   exit 1
 fi
