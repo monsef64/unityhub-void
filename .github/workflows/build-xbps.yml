@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: voidlinux/voidlinux-x86_64:latest
+    container: ghcr.io/void-linux/void-glibc:latest
     steps:
       - name: Install build tools
         run: xbps-install -Syu xbps && xbps-install -y bash curl file nodejs npm
