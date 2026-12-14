@@ -45,20 +45,20 @@ install -d "$PKG/opt/unityhub" "$PKG/usr/bin" "$PKG/usr/share/applications" "$PK
 cp -a "$ROOT"/. "$PKG/opt/unityhub/"
 cat > "$PKG/usr/bin/unityhub" <<'LAUNCHER'
 #!/bin/sh
-exec /opt/unityhub/AppRun "$@"
+exec env GDK_BACKEND=x11 /opt/unityhub/AppRun -gtk-version=3 "$@"
 LAUNCHER
 chmod 755 "$PKG/usr/bin/unityhub"
 
 # Publish a desktop entry pointing at the stable system launcher, not AppImage internals.
 DESKTOP=$(find "$ROOT" -type f -name '*.desktop' -print -quit || true)
 if [[ -n "$DESKTOP" ]]; then
-  sed -E 's|^Exec=.*|Exec=unityhub %U|; s|^TryExec=.*|TryExec=unityhub|; s|^Icon=.*|Icon=unityhub|' "$DESKTOP" > "$PKG/usr/share/applications/unityhub.desktop"
+  sed -E 's|^Exec=.*|Exec=env GDK_BACKEND=x11 unityhub -gtk-version=3 %U|; s|^TryExec=.*|TryExec=unityhub|; s|^Icon=.*|Icon=unityhub|' "$DESKTOP" > "$PKG/usr/share/applications/unityhub.desktop"
 else
   cat > "$PKG/usr/share/applications/unityhub.desktop" <<'DESKTOP'
 [Desktop Entry]
 Name=Unity Hub
 Comment=Manage Unity installations and projects
-Exec=unityhub %U
+Exec=env GDK_BACKEND=x11 unityhub -gtk-version=3 %U
 TryExec=unityhub
 Icon=unityhub
 Terminal=false
