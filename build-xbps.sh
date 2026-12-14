@@ -81,7 +81,11 @@ REMOVE
 # Runtime libraries are bundled by the AppImage; these host libraries provide its Linux desktop integration.
 DEPS=""
 for dep in glibc libstdc++ libgcc libX11 libXext libXrender libxcb libxkbcommon libxkbcommon-x11; do
-  if xbps-query -R -p pkgver "$dep" >/dev/null 2>&1; then DEPS="${DEPS:+$DEPS }$dep"; fi
+  dep_pkgver=$(xbps-query -R -p pkgver "$dep" 2>/dev/null | head -n1 || true)
+  if [[ -n "$dep_pkgver" ]]; then
+    dep_version="${dep_pkgver#"$dep"-}"
+    DEPS="${DEPS:+$DEPS }$dep>=$dep_version"
+  fi
 done
 mkdir -p "$OUTDIR"
 xbps-create -A "$ARCH" \
