@@ -21,7 +21,7 @@ Set `VERSION` to the Unity Hub version represented by the downloaded AppImage. T
 - `APPIMAGE_URL` — source AppImage URL (defaults to Unity's production URL)
 - `OUTDIR` — output directory (default: `./dist`)
 
-The resulting package is written to `dist/unityhub-VERSION_REVISION.x86_64.xbps`. Install it with:
+The resulting package is written to `dist/unityhub-VERSION_REVISION.x86_64.xbps`. The GitHub Actions workflow labels each build of Unity's current production AppImage as `latest` (package file `unityhub-latest_1.x86_64.xbps`). Install it with:
 
 ```sh
 sudo xbps-install --repository=./dist unityhub
