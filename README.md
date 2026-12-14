@@ -6,18 +6,18 @@ Build a native **XBPS package** for Unity Hub from Unity's current x86_64 AppIma
 
 ## Install on Void Linux
 
-Download [`unityhub-latest-1.0.0_4.x86_64.xbps`](https://github.com/monsef64/unityhub-void/releases/download/v1.0.0/unityhub-latest-1.0.0_4.x86_64.xbps) from the latest release. On x86_64 Void Linux, sync the official repositories, then create a local XBPS repository index and install the package:
+Download [`unityhub-latest-1.0.0_5.x86_64.xbps`](https://github.com/monsef64/unityhub-void/releases/download/v1.0.0/unityhub-latest-1.0.0_5.x86_64.xbps) from the latest release. On x86_64 Void Linux, sync the official repositories, then create a local XBPS repository index and install the package:
 
 ```sh
 sudo xbps-install -S
 mkdir -p "$HOME/unityhub-repo"
 cd "$HOME/unityhub-repo"
-curl -fLO https://github.com/monsef64/unityhub-void/releases/download/v1.0.0/unityhub-latest-1.0.0_4.x86_64.xbps
-xbps-rindex --force --add "$PWD/unityhub-latest-1.0.0_4.x86_64.xbps"
+curl -fLO https://github.com/monsef64/unityhub-void/releases/download/v1.0.0/unityhub-latest-1.0.0_5.x86_64.xbps
+xbps-rindex --force --add "$PWD/unityhub-latest-1.0.0_5.x86_64.xbps"
 sudo xbps-install --repository="$PWD" unityhub-latest
 ```
 
-To refresh a previous local installation, download the newest release package into the same repository, run `xbps-rindex --force --add "$PWD/unityhub-latest-1.0.0_4.x86_64.xbps"` again, then install/update with the command above. Unity Hub is proprietary software; this package only repackages the official AppImage.
+To refresh a previous local installation, download the newest release package into the same repository, run `xbps-rindex --force --add "$PWD/unityhub-latest-1.0.0_5.x86_64.xbps"` again, then install/update with the command above. Sign out and back in after installing portal components if your desktop session does not activate them automatically.
 
 ## Build locally
 
@@ -35,7 +35,8 @@ The workflow builds Unity's current production AppImage on pushes to `main`, tag
 
 ## Notes
 
-- The package includes the AppImage's bundled application files and relies on XBPS-managed host libraries for Linux desktop integration.
-- The launcher sets the X11 GDK backend to support native file dialogs.
+- The package includes the AppImage's bundled application files and uses XBPS-managed host libraries for Linux desktop integration.
+- It depends on `xdg-desktop-portal` and the GTK portal backend for Unity Hub's native file picker.
+- The launcher sets the X11 GDK backend for compatibility.
 - User configuration is kept in the user's home directory when the package is removed.
 - The official AppImage is x86_64; other architectures are not supported.

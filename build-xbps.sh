@@ -80,7 +80,7 @@ REMOVE
 
 # Runtime libraries are bundled by the AppImage; these host libraries provide its Linux desktop integration.
 DEPS=""
-for dep in glibc libstdc++ libgcc libX11 libXext libXrender libxcb libxkbcommon libxkbcommon-x11; do
+for dep in glibc libstdc++ libgcc libX11 libXext libXrender libxcb libxkbcommon libxkbcommon-x11 xdg-desktop-portal xdg-desktop-portal-gtk; do
   dep_pkgver=$(xbps-query -R -p pkgver "$dep" 2>/dev/null | head -n1 || true)
   if [[ -n "$dep_pkgver" ]]; then
     dep_version="${dep_pkgver#"$dep"-}"
